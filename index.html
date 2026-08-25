@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio Semanal & Compras</title>
+    <style>
+        :root {
+            --primary-color: #27ae60;
+            --primary-hover: #219150;
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --card-bg: #fff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        /* Navegação (Abas) */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        button.tab-btn {
+            background-color: var(--card-bg);
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        button.tab-btn:hover {
+            background-color: #e8f5e9;
+        }
+
+        button.tab-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Conteúdo principal */
+        #content {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        /* Estilos do Cardápio */
+        .meal-box {
+            border-left: 4px solid var(--primary-color);
+            background-color: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .meal-title {
+            font-size: 1.1em;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        /* Estilos da Lista de Compras */
+        .category-title {
+            margin-top: 20px;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 5px;
+            color: #555;
+        }
+
+        .shopping-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        .shopping-item input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+
+        .shopping-item input[type="checkbox"]:checked + span {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .water-reminder {
+            background-color: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Meu Plano Alimentar</h1>
+
+    <div class="tabs" id="tabs-container">
+        <!-- Botões gerados via JS -->
+    </div>
+
+    <div id="content">
+        <!-- Conteúdo dinâmico -->
+    </div>
+
+    <script>
+        // Dados do Cardápio
+        const cardapio = {
+            "Segunda": {
+                "Café da manhã": "1/2 unid. banana (65g) + 1 unid. maçã (130g) + 4 col. sopa de aveia em flocos (60g).",
+                "Almoço": "8 col. sopa arroz (160g) + 1 concha feijão (100g) + 1 bife bovino grelhado (150g) + salada verde-escura e legumes à vontade + 1 col. sopa linhaça (15g) + 1 laranja.",
+                "Lanche da tarde": "1 pão francês (50g) + 2 col. sopa sardinha ao molho de tomate (32g) + 1 col. sopa requeijão (30g).",
+                "Jantar": "6 col. sopa arroz (120g) + 1 concha feijão (80g) + 1 filé pequeno de frango (100g) + salada à vontade + 1 col. sopa linhaça (15g) + 1 tangerina.",
+                "Ceia": "1 pote iogurte natural (170g) + 1 col. sopa mel (20g) + 1 col. sopa aveia (15g) + 1 col. sopa leite em pó integral (20g)."
+            },
+            "Terça": {
+                "Café da manhã": "1/2 xícara manga (100g) + 1 banana prata (75g) + 4 col. sopa aveia (60g).",
+                "Almoço": "3 batatas inglesas cozidas (395g) + 1 concha lentilha (80g) + 1 filé grande de frango (150g) + salada à vontade + 1 col. sopa linhaça (15g) + 1 fatia abacaxi.",
+                "Lanche da tarde": "2 fatias pão de forma (50g) + 2 col. sopa frango desfiado (30g) + 1 col. sopa requeijão (30g).",
+                "Jantar": "2 batatas inglesas (295g) + 1 concha lentilha (60g) + 1 xíc. chá carne de panela (100g) + salada à vontade + 1 col. sopa linhaça (15g) + 1 goiaba.",
+                "Ceia": "1 copo leite integral (250ml) + 1 banana pequena (75g) + 1 col. sopa aveia (15g)."
+            },
+            "Quarta": {
+                "Café da manhã": "1 banana (150g) + 4 col. sopa aveia em flocos (60g).",
+                "Almoço": "7 e 1/2 col. sopa macarrão (150g) + 1 concha ervilha (80g) + 1 sobrecoxa sem pele assada (160g) + salada à vontade + 1 col. sopa linhaça (15g) + 1 tangerina.",
+                "Lanche da tarde": "3 col. sopa tapioca (40g) + 2 ovos (100g) + 1 fatia de mussarela (20g).",
+                "Jantar": "5 col. sopa macarrão (100g) + 1 concha ervilha (60g) + 1 bife bovino grelhado (100g) + salada à vontade + 1 col. sopa linhaça (15g) + 1 laranja.",
+                "Ceia": "1 copo leite integral (200ml) + 1/2 abacate (100-150g) + 1 banana (75g) + 1 col. sopa aveia (15g)."
+            },
+            "Quinta": {
+                "Café da manhã": "1 maçã grande (220g) + 4 col. sopa aveia em flocos (60g).",
+                "Almoço": "2 xíc. polenta cremosa (350g) + 1 concha feijão (100g) + 1 xíc. carne de panela (150g) + salada à vontade + 1 col. sopa linhaça (15g) + 1 goiaba.",
+                "Lanche da tarde": "1 pão francês (50g) + 2 col. sopa sardinha (32g) + 1 col. sopa requeijão (30g).",
+                "Jantar": "1 e 1/2 xíc. polenta cremosa (280g) + 1 concha feijão (80g) + 1 sobrecoxa pequena (100g) + salada à vontade + 1 col. sopa linhaça (15g) + 1 abacaxi.",
+                "Ceia": "1 pote iogurte natural (170g) + 1 col. sopa mel (20g) + 1 col. sopa aveia (15g) + 1 col. sopa leite em pó (20g)."
+            },
+            "Sexta": {
+                "Café da manhã": "1/2 banana (65g) + 1 maçã (130g) + 4 col. sopa aveia (60g).",
+                "Almoço": "1 e 1/2 pedaço mandioca cozida (165g) + 1 concha lentilha (80g) + 1 filé de peixe (180g) + salada verde-escura + 1 col. sopa linhaça (15g) + 1 laranja.",
+                "Lanche da tarde": "2 fatias pão de forma (50g) + 2 col. sopa frango desfiado (30g) + 1 col. sopa requeijão (30g).",
+                "Jantar": "1 pedaço mandioca (125g) + 1 concha lentilha (60g) + 2 ovos cozidos (100g) + salada + 1 col. sopa linhaça (15g) + 1 tangerina.",
+                "Ceia": "1 copo leite integral (250ml) + 1 banana (75g) + 1 col. sopa aveia (15g)."
+            },
+            "Sábado": {
+                "Café da manhã": "1/2 xícara manga (100g) + 1 banana prata (75g) + 4 col. sopa aveia (60g).",
+                "Almoço": "1 concha purê de batata (250g) + 1 concha feijão (100g) + 1 filé lombo suíno (150g) + salada + 1 col. sopa linhaça (15g) + 1 abacaxi.",
+                "Lanche da tarde": "3 col. sopa tapioca (40g) + 2 ovos (100g) + 1 fatia mussarela (20g).",
+                "Jantar": "9 col. sopa purê de batata (180g) + 1 concha feijão (80g) + 1 filé de peixe (120g) + salada + 1 col. sopa linhaça (15g) + 1 goiaba.",
+                "Ceia": "1 copo leite integral (200ml) + 1/2 abacate (100-150g) + 1 banana (75g) + 1 col. sopa aveia (15g)."
+            },
+            "Domingo": {
+                "Café da manhã": "1 banana (150g) + 4 col. sopa aveia (60g).",
+                "Almoço": "3 batatas doces pequenas (265g) + 1 concha ervilha (80g) + ovos cozidos (180g) + salada + 1 col. sopa linhaça (15g) + 1 goiaba.",
+                "Lanche da tarde": "1 pão francês (50g) + 2 col. sopa sardinha (32g) + 1 col. sopa requeijão (30g).",
+                "Jantar": "2 batatas doces (200g) + 1 concha ervilha (60g) + 1 filé lombo suíno (100g) + salada + 1 col. sopa linhaça (15g) + 1 laranja.",
+                "Ceia": "1 pote iogurte natural (170g) + 1 col. sopa mel (20g) + 1 col. sopa aveia (15g) + 1 col. sopa leite em pó (20g)."
+            }
+        };
+
+        // Dados da Lista de Compras
+        const listaCompras = {
+            "Hortifruti": [
+                "Banana (aprox. 1,5kg)", "Maçã (4 unids.)", "Manga (1 unid.)", "Laranja (4 unids.)", 
+                "Tangerina (3 unids.)", "Abacaxi (1 unid.)", "Goiaba (4 unids.)", "Abacate (1 unid.)",
+                "Batata inglesa (1,5kg)", "Batata doce (1kg)", "Mandioca (500g)",
+                "Vegetais verde-escuros e legumes (14 refeições)", "Limão (para tempero)"
+            ],
+            "Carnes e Ovos": [
+                "Bife bovino magro (250g)", "Carne de panela em cubos (300g)", 
+                "Peito de frango / desfiado (400g)", "Sobrecoxa sem pele (300g)", 
+                "Filé de peixe (300g)", "Filé de lombo suíno (250g)", "Ovos (1 dúzia e meia)"
+            ],
+            "Mercearia": [
+                "Aveia em flocos (aprox. 550g)", "Arroz branco ou integral (1 pacote)", 
+                "Feijão (1 pacote)", "Lentilha (1 pacote/lata)", "Ervilha (1 pacote/lata)",
+                "Macarrão (1 pacote)", "Polenta cremosa / fubá (1 pacote)", 
+                "Pão de forma (1 pacote)", "Pão francês (3 unids.)", "Goma de tapioca (1 pacote)",
+                "Linhaça (250g)", "Azeite de oliva e temperos naturais", "Mel (1 frasco pequeno)",
+                "Sardinha ao molho de tomate (2 latas)"
+            ],
+            "Laticínios e Frios": [
+                "Leite integral (2 litros)", "Leite em pó integral (1 lata/sachê)", 
+                "Iogurte natural (3 potes de 170g)", "Requeijão (1 copo)", "Mussarela fatiada (50g)"
+            ]
+        };
+
+        const tabsContainer = document.getElementById('tabs-container');
+        const contentArea = document.getElementById('content');
+        
+        const abas = [...Object.keys(cardapio), "Lista de Compras"];
+
+        // Renderizar botões de aba
+        abas.forEach(aba => {
+            const btn = document.createElement('button');
+            btn.className = 'tab-btn';
+            btn.textContent = aba;
+            btn.onclick = () => carregarConteudo(aba, btn);
+            tabsContainer.appendChild(btn);
+        });
+
+        // Função principal de renderização
+        function carregarConteudo(aba, activeBtn) {
+            // Atualizar botões
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if(activeBtn) activeBtn.classList.add('active');
+
+            let html = '';
+
+            if (aba === "Lista de Compras") {
+                html += `<h2>Carrinho da Semana</h2>`;
+                for (const [categoria, itens] of Object.entries(listaCompras)) {
+                    html += `<h3 class="category-title">${categoria}</h3>`;
+                    itens.forEach((item, index) => {
+                        const id = `item-${categoria.replace(/\s+/g, '')}-${index}`;
+                        html += `
+                            <label class="shopping-item" for="${id}">
+                                <input type="checkbox" id="${id}">
+                                <span>${item}</span>
+                            </label>
+                        `;
+                    });
+                }
+            } else {
+                const dia = cardapio[aba];
+                html += `<h2>Cardápio de ${aba}-feira</h2><br>`;
+                for (const [refeicao, detalhes] of Object.entries(dia)) {
+                    html += `
+                        <div class="meal-box">
+                            <div class="meal-title">${refeicao}</div>
+                            <div>${detalhes}</div>
+                        </div>
+                    `;
+                }
+                html += `
+                    <div class="water-reminder">
+                        <strong>💧 Lembrete de Hidratação:</strong> Beba 3 litros de água por dia. 
+                        No inverno, complemente com chás e sopas.
+                    </div>
+                `;
+            }
+
+            contentArea.innerHTML = html;
+        }
+
+        // Iniciar com a Segunda-feira ativa
+        carregarConteudo("Segunda", tabsContainer.firstChild);
+    </script>
+</body>
+</html>
